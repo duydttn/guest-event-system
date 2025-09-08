@@ -154,68 +154,86 @@ erDiagram
   INVITATION ||--o{ SEND_LOG : sends
   USER ||--o{ AUDIT_LOG : writes
 
-  EVENT { int id PK
-          text name
-          text description
-          text venue
-          datetime start_at
-          datetime end_at
-          datetime created_at }
+  %% Note: INVITATION.invite_code is UNIQUE (ghi chú ngoài vì Mermaid không hỗ trợ UNIQUE trong block)
 
-  GUEST { int id PK
-          text full_name
-          text title
-          text organization
-          text phone
-          text email
-          text notes
-          datetime created_at
-          datetime updated_at }
+  EVENT {
+    int id PK
+    string name
+    string description
+    string venue
+    datetime start_at
+    datetime end_at
+    datetime created_at
+  }
 
-  INVITATION { int id PK
-               int event_id FK
-               int guest_id FK
-               text invite_code UNIQUE
-               text invite_url
-               text qr_image_path
-               text status
-               datetime issued_at }
+  GUEST {
+    int id PK
+    string full_name
+    string title
+    string organization
+    string phone
+    string email
+    string notes
+    datetime created_at
+    datetime updated_at
+  }
 
-  RSVP { int id PK
-         int invitation_id FK
-         text response
-         int party_size
-         text note
-         datetime responded_at }
+  INVITATION {
+    int id PK
+    int event_id FK
+    int guest_id FK
+    string invite_code
+    string invite_url
+    string qr_image_path
+    string status
+    datetime issued_at
+  }
 
-  CHECKIN { int id PK
-            int invitation_id FK
-            datetime checked_in_at
-            text device_id
-            int operator_user_id FK }
+  RSVP {
+    int id PK
+    int invitation_id FK
+    string response
+    int party_size
+    string note
+    datetime responded_at
+  }
 
-  USER { int id PK
-         text name
-         text email UNIQUE
-         text password_hash
-         text role
-         datetime created_at }
+  CHECKIN {
+    int id PK
+    int invitation_id FK
+    datetime checked_in_at
+    string device_id
+    int operator_user_id FK
+  }
 
-  SEND_LOG { int id PK
-             int invitation_id FK
-             text channel
-             text status
-             text provider_msg_id
-             datetime sent_at
-             text error_msg }
+  USER {
+    int id PK
+    string name
+    string email
+    string password_hash
+    string role
+    datetime created_at
+  }
 
-  AUDIT_LOG { int id PK
-              int user_id FK
-              text action
-              text entity
-              int entity_id
-              text payload_json
-              datetime created_at }
+  SEND_LOG {
+    int id PK
+    int invitation_id FK
+    string channel
+    string status
+    string provider_msg_id
+    datetime sent_at
+    string error_msg
+  }
+
+  AUDIT_LOG {
+    int id PK
+    int user_id FK
+    string action
+    string entity
+    int entity_id
+    string payload_json
+    datetime created_at
+  }
 ```
 
 **Ràng buộc & Gợi ý:** `invite_code` unique; chỉ cho check‑in nếu có invitation (và *optional* accepted); trigger cập nhật `updated_at` của guest; bật **foreign_keys=ON**, dùng **WAL** để tăng concurrency.
